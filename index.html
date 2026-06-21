@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Local Business Manager - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- jsPDF for downloading invoice PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+  <div id="app-container">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside>
+      <div class="logo-container">
+        <div class="logo-icon">
+          <i data-lucide="bar-chart-3"></i>
+        </div>
+        <div class="logo-text">
+          <h1>AI Biz Manager</h1>
+          <span>Local Dashboard</span>
+        </div>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a class="nav-link active" onclick="switchPage('dashboard')">
+            <i data-lucide="layout-dashboard"></i>
+            <span>📊 Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchPage('billing')">
+            <i data-lucide="shopping-cart"></i>
+            <span>🛒 Billing & Cart</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchPage('inventory')">
+            <i data-lucide="package"></i>
+            <span>📦 Products (Inventory)</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchPage('crm')">
+            <i data-lucide="users"></i>
+            <span>👥 Customers CRM</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchPage('expenses')">
+            <i data-lucide="wallet"></i>
+            <span>💸 Expense Tracker</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchPage('ai')">
+            <i data-lucide="bot"></i>
+            <span>🤖 AI Insights & Features</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="avatar">AD</div>
+        <div class="user-info">
+          <p>Admin Dashboard</p>
+          <span>Active Session</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+      <!-- ================= 1. DASHBOARD SECTION ================= -->
+      <section id="dashboard" class="page-section active">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>Business Performance</h2>
+            <p>Welcome back! Here is a summary of your operations today.</p>
+          </div>
+          <div class="datetime-badge">
+            <i data-lucide="calendar"></i>
+            <span id="current-date">June 21, 2026</span>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="glass-card metric-card sales">
+            <div class="metric-header">
+              <span>Daily Sales</span>
+              <div class="metric-icon-box"><i data-lucide="trending-up"></i></div>
+            </div>
+            <div class="metric-value" id="dashboard-sales">Rs. 0.00</div>
+            <div class="metric-footer">
+              <span class="badge-trend up">+12.5%</span> vs yesterday
+            </div>
+          </div>
+
+          <div class="glass-card metric-card customers">
+            <div class="metric-header">
+              <span>Total Customers</span>
+              <div class="metric-icon-box"><i data-lucide="users"></i></div>
+            </div>
+            <div class="metric-value" id="dashboard-customers">0</div>
+            <div class="metric-footer">
+              <span class="badge-trend up">+3 new</span> onboarded today
+            </div>
+          </div>
+
+          <div class="glass-card metric-card expenses">
+            <div class="metric-header">
+              <span>Total Expenses</span>
+              <div class="metric-icon-box"><i data-lucide="wallet"></i></div>
+            </div>
+            <div class="metric-value" id="dashboard-expenses">Rs. 0.00</div>
+            <div class="metric-footer">
+              <span class="badge-trend down">-4.2%</span> savings plan active
+            </div>
+          </div>
+
+          <div class="glass-card metric-card profit">
+            <div class="metric-header">
+              <span>Net Health Profit</span>
+              <div class="metric-icon-box"><i data-lucide="activity"></i></div>
+            </div>
+            <div class="metric-value" id="dashboard-profit">Rs. 0.00</div>
+            <div class="metric-footer">
+              <span class="badge-trend up">Good</span> positive cash flow
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Sales Chart Card -->
+          <div class="glass-card glow-indigo">
+            <h3 class="glass-card-title"><i data-lucide="bar-chart-2"></i> Sales vs Expenses Breakdown</h3>
+            <div class="chart-wrapper">
+              <canvas id="salesExpensesChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Invoices List Card -->
+          <div class="glass-card">
+            <h3 class="glass-card-title"><i data-lucide="file-text"></i> Recent Invoices</h3>
+            <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-invoices-tbody">
+                  <!-- Generated Dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. BILLING & CART SECTION ================= -->
+      <section id="billing" class="page-section">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>POS Billing Counter</h2>
+            <p>Select products, manage the cart, and generate professional PDF invoices.</p>
+          </div>
+        </div>
+
+        <div class="pos-layout">
+          <!-- POS Input Form -->
+          <div class="glass-card">
+            <h3 class="glass-card-title"><i data-lucide="plus-circle"></i> Add Items to Cart</h3>
+
+            <div class="form-group">
+              <label for="pos-customer-select">Select Customer</label>
+              <div class="input-wrapper">
+                <i data-lucide="user"></i>
+                <select id="pos-customer-select" class="form-control">
+                  <option value="Walk-in Customer">Walk-in Customer</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="pos-product-select">Select Product</label>
+              <div class="input-wrapper">
+                <i data-lucide="package"></i>
+                <select id="pos-product-select" class="form-control" onchange="updatePOSProductDetails()">
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+            </div>
+
+            <div class="live-indicator">
+              <i data-lucide="info"></i>
+              <span id="pos-product-details">Price: Rs. 0.00 | Available Stock: 0</span>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+              <label for="pos-quantity-input">Quantity</label>
+              <div class="input-wrapper">
+                <i data-lucide="hash"></i>
+                <input type="number" id="pos-quantity-input" class="form-control" min="1" value="1">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="addItemToCart()">
+              <i data-lucide="shopping-cart"></i> Add to Cart
+            </button>
+          </div>
+
+          <!-- Current Cart Order summary -->
+          <div class="glass-card pos-cart-panel glow-indigo">
+            <h3 class="glass-card-title"><i data-lucide="receipt"></i> Current Order Summary</h3>
+
+            <div class="cart-items-wrapper">
+              <table style="margin-top: 0;">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-items-tbody">
+                  <!-- Cart items dynamically rendered -->
+                </tbody>
+              </table>
+              <div id="cart-empty-state" class="cart-empty-state">
+                <i data-lucide="shopping-bag"></i>
+                <p>Your shopping cart is empty.<br>Add some products on the left panel to begin.</p>
+              </div>
+            </div>
+
+            <div class="cart-total-section">
+              <span class="cart-total-label">Total Amount:</span>
+              <span class="cart-total-val" id="cart-total-display">Rs. 0.00</span>
+            </div>
+
+            <div class="form-group">
+              <label for="pos-payment-mode">Payment Mode</label>
+              <div class="input-wrapper">
+                <i data-lucide="credit-card"></i>
+                <select id="pos-payment-mode" class="form-control">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Udhaar">Udhaar (Store Credit)</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-success btn-block" id="btn-punch-invoice" onclick="punchInvoice()">
+              <i data-lucide="check-circle-2"></i> Generate & Punch Invoice
+            </button>
+
+            <!-- Dynamic Download area -->
+            <div id="invoice-download-alert" class="cart-invoice-alert" style="display: none;">
+              <div class="cart-invoice-alert-text">
+                <i data-lucide="check" style="color: var(--success);"></i>
+                <span id="invoice-alert-msg">Invoice INV-1001 created successfully!</span>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-download-pdf">
+                <i data-lucide="download"></i> Download Bill
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PRODUCTS (INVENTORY) SECTION ================= -->
+      <section id="inventory" class="page-section">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>Inventory Management</h2>
+            <p>Maintain your product catalog, prices, and monitor stock volumes.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Add Product Form -->
+          <div class="glass-card">
+            <h3 class="glass-card-title"><i data-lucide="package-plus"></i> Add New Product</h3>
+            <form id="add-product-form" onsubmit="saveProduct(event)">
+              <div class="form-group">
+                <label for="inv-name">Product Name (e.g. Fortune Oil, Parle-G)</label>
+                <div class="input-wrapper">
+                  <i data-lucide="tag"></i>
+                  <input type="text" id="inv-name" class="form-control" placeholder="Enter product name..." required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inv-price">Selling Price (Rs.)</label>
+                <div class="input-wrapper">
+                  <i data-lucide="indian-rupee"></i>
+                  <input type="number" id="inv-price" class="form-control" placeholder="0.00" min="0" step="0.5"
+                    required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inv-stock">Initial Stock Quantity</label>
+                <div class="input-wrapper">
+                  <i data-lucide="box"></i>
+                  <input type="number" id="inv-stock" class="form-control" placeholder="0" min="0" step="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i data-lucide="save"></i> Save Product
+              </button>
+            </form>
+          </div>
+
+          <!-- Current Inventory stock list -->
+          <div class="glass-card glow-indigo" style="grid-column: span 1;">
+            <h3 class="glass-card-title"><i data-lucide="database"></i> Current Stock Inventory</h3>
+
+            <div class="tool-bar">
+              <div class="input-wrapper" style="width: 100%;">
+                <i data-lucide="search"></i>
+                <input type="text" id="inventory-search" class="form-control" placeholder="Search product name..."
+                  oninput="renderInventoryTable()">
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Selling Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. CUSTOMERS CRM SECTION ================= -->
+      <section id="crm" class="page-section">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>Customer Relationship Management</h2>
+            <p>Register new store buyers, and manage loyalty points programs.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Customer Add Form -->
+          <div class="glass-card">
+            <h3 class="glass-card-title"><i data-lucide="user-plus"></i> Register New Customer</h3>
+            <form id="add-customer-form" onsubmit="saveCustomer(event)">
+              <div class="form-group">
+                <label for="cust-name">Customer Name</label>
+                <div class="input-wrapper">
+                  <i data-lucide="user"></i>
+                  <input type="text" id="cust-name" class="form-control" placeholder="Full name..." required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cust-phone">WhatsApp / Phone Number</label>
+                <div class="input-wrapper">
+                  <i data-lucide="phone"></i>
+                  <input type="tel" id="cust-phone" class="form-control" placeholder="Phone or mobile number..."
+                    required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i data-lucide="user-check"></i> Onboard Customer
+              </button>
+            </form>
+          </div>
+
+          <!-- Registered Customer Database -->
+          <div class="glass-card glow-indigo">
+            <h3 class="glass-card-title"><i data-lucide="users-round"></i> Registered Customer Database</h3>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Loyalty Points</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. EXPENSE TRACKER SECTION ================= -->
+      <section id="expenses" class="page-section">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>Expense Tracker</h2>
+            <p>Log supplier purchases, utilities, rent, and calculate shop cash flow.</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Log Expense Form -->
+          <div class="glass-card">
+            <h3 class="glass-card-title"><i data-lucide="file-plus"></i> Log Expense</h3>
+            <form id="add-expense-form" onsubmit="saveExpense(event)">
+              <div class="form-group">
+                <label for="exp-title">Expense Reason/Title</label>
+                <div class="input-wrapper">
+                  <i data-lucide="pencil"></i>
+                  <input type="text" id="exp-title" class="form-control"
+                    placeholder="Enter reason e.g. Monthly rent, Supplier bulk..." required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="exp-amount">Amount (Rs.)</label>
+                <div class="input-wrapper">
+                  <i data-lucide="indian-rupee"></i>
+                  <input type="number" id="exp-amount" class="form-control" placeholder="0.00" min="1" step="0.5"
+                    required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="exp-category">Category</label>
+                <div class="input-wrapper">
+                  <i data-lucide="grid"></i>
+                  <select id="exp-category" class="form-control">
+                    <option value="Rent">Rent</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Supplier Payment">Supplier Payment</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Miscellaneous">Miscellaneous</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i data-lucide="check-square"></i> Log Expense
+              </button>
+            </form>
+          </div>
+
+          <!-- Expense Ledger -->
+          <div class="glass-card glow-indigo">
+            <h3 class="glass-card-title"><i data-lucide="book-open"></i> Expenses Log Ledger</h3>
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Reason</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-tbody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. AI INSIGHTS SECTION ================= -->
+      <section id="ai" class="page-section">
+        <div class="page-header">
+          <div class="page-title-area">
+            <h2>AI Agents & Smart Automation</h2>
+            <p>Gain automated store suggestions and interact with your AI POS virtual assistant.</p>
+          </div>
+        </div>
+
+        <div class="ai-insights-grid">
+          <!-- Daily Report and Score Gauge -->
+          <div class="glass-card glow-indigo">
+            <h3 class="glass-card-title"><i data-lucide="sparkles"></i> AI Health Score & Analytics Report</h3>
+
+            <div class="health-gauge-container">
+              <div class="health-gauge-ring">
+                <svg width="140" height="140" class="health-gauge-svg">
+                  <circle cx="70" cy="70" r="60" class="health-gauge-bg"></circle>
+                  <circle cx="70" cy="70" r="60" class="health-gauge-fill" id="health-score-circle"></circle>
+                </svg>
+                <div class="health-gauge-score" id="health-score-text">80</div>
+              </div>
+
+              <div class="health-status-desc">
+                <div class="health-status-title" id="health-status-title">Fair Business Health</div>
+                <span id="health-status-subtext">Expenses are well adjusted against incoming cash.</span>
+              </div>
+            </div>
+
+            <div class="live-indicator"
+              style="background-color: rgba(99, 102, 241, 0.05); margin-top: 15px; border-color: rgba(99, 102, 241, 0.2);">
+              <i data-lucide="lightbulb" style="color: var(--accent-primary);"></i>
+              <span id="ai-insight-text" style="font-size: 13px; line-height: 1.4;">Analytics Tip: Loading latest store
+                statistics...</span>
+            </div>
+          </div>
+
+          <!-- Column 2: WhatsApp Simulator and Interactive voice console -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- WhatsApp Preview -->
+            <div class="glass-card">
+              <h3 class="glass-card-title"><i data-lucide="message-square"></i> WhatsApp AI Agent Simulator</h3>
+              <div class="whatsapp-mock">
+                <div class="whatsapp-header">
+                  <div class="whatsapp-avatar">💬</div>
+                  <div style="flex-grow: 1;">
+                    <span class="whatsapp-name">AI Store Messenger</span>
+                    <span class="whatsapp-status">online agent</span>
+                  </div>
+                </div>
+                <div class="whatsapp-message-bubble">
+                  <span id="whatsapp-content">
+                    Generate a invoice first in the Billing Counter tab to trigger the WhatsApp customer message
+                    simulation.
+                  </span>
+                  <span class="whatsapp-message-time" id="whatsapp-time">14:08</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Voice Interface Console -->
+            <div class="glass-card">
+              <h3 class="glass-card-title"><i data-lucide="terminal"></i> Voice/Text Command AI Simulator</h3>
+              <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 15px; line-height: 1.4;">
+                Type commands below to interact with the database (e.g. <b>"add product bread price 30 stock 20"</b>).
+              </p>
+
+              <div class="console-box">
+                <div class="console-history" id="console-logs">
+                  <div class="console-line system">AI Command Assistant console loaded. Ready to parse.</div>
+                </div>
+
+                <div class="console-input-row">
+                  <input type="text" id="console-cmd-input" class="form-control" placeholder="Type AI commands..."
+                    onkeydown="handleConsoleSubmit(event)">
+                  <button class="btn btn-primary" onclick="executeConsoleCommand()">
+                    <i data-lucide="play"></i> Run
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

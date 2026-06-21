@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+flutter-sdk/
+database/*.db
+.idea/
+.vscode/
+.DS_Store
+*.log
+*.webp
+*.png
